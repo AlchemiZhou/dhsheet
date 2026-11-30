@@ -1,8 +1,8 @@
 "use client"
 import { getDomainCardLabel } from "@/card/display/domain-label"
 import { DomainCardLabel } from "./domain-card-label"
-import { useCardArtworkStore } from '@/lib/card-artwork-store'
-import { getBuiltinStandardCards } from '@/card'
+import { matchingBuiltinArtwork } from '@/character/print-reference/asset-plan'
+import { usePrintAsset } from '@/components/print/local-print-assets'
 import { CardContent } from './card-content'
 
 import { StandardCard, ExtendedStandardCard, isVariantCard, getVariantRealType, CardType } from "@/card/card-types"
@@ -33,22 +33,18 @@ interface PrintImageCardProps {
  * 图片加载状态由 usePrintReady hook 通过 DOM 观察获取。
  */
 export function PrintImageCard({ card }: PrintImageCardProps) {
-    const enabled = useCardArtworkStore(state => state.enabled)
     if (!card) return null
-    return enabled ? <IllustratedPrintImageCard card={card} /> : <div className="border rounded p-2 bg-white text-xs h-full flex flex-col"><CardContent card={card} /></div>
+    return <IllustratedPrintImageCard card={card} />
 }
 
 function IllustratedPrintImageCard({ card }: PrintImageCardProps) {
     const [imageSrc, setImageSrc] = React.useState<string | null>(null)
     const [textOnly, setTextOnly] = React.useState(false)
+    const builtin = React.useMemo(() => matchingBuiltinArtwork(card), [card])
     const recoverArtwork = React.useCallback((failedUrl: string | null) => {
-        const matches = getBuiltinStandardCards().filter(candidate =>
-            candidate.type === card.type && candidate.class === card.class &&
-            candidate.name === card.name && candidate.imageUrl)
-        const replacement = matches.length === 1 ? getCardImageUrl(matches[0]) : undefined
-        if (replacement && replacement !== failedUrl) setImageSrc(replacement)
+        if (builtin && builtin !== failedUrl) setImageSrc(builtin)
         else setTextOnly(true)
-    }, [card])
+    }, [builtin])
     React.useEffect(() => {
         let active = true
         setTextOnly(false)
@@ -62,6 +58,7 @@ function IllustratedPrintImageCard({ card }: PrintImageCardProps) {
         return () => { active = false }
     }, [card, recoverArtwork])
 
+    const localSrc = usePrintAsset(imageSrc || '', imageSrc && !/^(blob:|data:)/i.test(imageSrc) ? builtin : undefined)
     if (textOnly) return <div className="border rounded p-2 bg-white text-xs h-full flex flex-col"><CardContent card={card} /></div>
     const displayName = card.name || "未命名卡牌"
     const displayDescription = card.description || "无描述。"
@@ -76,7 +73,7 @@ function IllustratedPrintImageCard({ card }: PrintImageCardProps) {
             <div className="relative w-full aspect-[1.6] overflow-hidden bg-gray-100 print-card-artwork" data-pending-artwork={imageSrc ? undefined : displayName}>
                 {imageSrc && (
                     <Image
-                        src={imageSrc}
+                        src={localSrc}
                         alt={displayName}
                         fill
                         className="w-full h-full object-cover object-[center_20%]"

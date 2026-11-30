@@ -1,4 +1,5 @@
 "use client"
+import { usePrintAsset } from "@/components/print/local-print-assets"
 
 import React, { useState, useRef, useEffect } from "react"
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop } from "react-image-crop"
@@ -45,6 +46,7 @@ export const ImageUploadCrop: React.FC<ImageUploadCropProps> = ({
     className = "",
     inputId,
 }) => {
+    const displayImage = usePrintAsset(currentImage || "")
     const [sourceImage, setSourceImage] = useState<string | null>(null)
     const [isCropModalOpen, setIsCropModalOpen] = useState(false)
     const [crop, setCrop] = useState<Crop>()
@@ -202,7 +204,7 @@ export const ImageUploadCrop: React.FC<ImageUploadCropProps> = ({
                 >
                     {currentImage ? (
                         <img
-                            src={currentImage}
+                            src={displayImage}
                             alt="Uploaded"
                             className="w-full h-full object-cover"
                         />

@@ -6,6 +6,23 @@ import { useSheetAppearanceStore } from '@/lib/sheet-appearance-store'
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe('explicit PDF palettes', () => {
+  it('retries a locally prepared template using the original object URL', async () => {
+    vi.useFakeTimers()
+    try {
+      const root = document.createElement('div')
+      const img = root.appendChild(document.createElement('img'))
+      const source = 'blob:https://example.org/template'
+      img.dataset.printRetrySrc = source
+      Object.defineProperties(img, { complete: { value: true }, naturalWidth: { value: 0, configurable: true } })
+      const ready = waitForPrintImages(root)
+      expect(img.getAttribute('src')).toBe(source)
+      Object.defineProperty(img, 'naturalWidth', { value: 1588 })
+      await vi.advanceTimersByTimeAsync(100)
+      await ready
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('waits for late print images and prevents printing a missing asset', async () => {
     vi.useFakeTimers()
     document.body.innerHTML = '<div class="print-pages-scroll-content"><img alt="战士角色卡"></div>'

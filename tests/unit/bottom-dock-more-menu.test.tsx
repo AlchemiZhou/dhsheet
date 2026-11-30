@@ -7,6 +7,8 @@ import {
 
 const mainProps = {
   mode: "main" as const,
+  exportStatus: "ready" as const,
+  onRetryExportResources: vi.fn(),
   isMobile: false,
   isCardDrawerOpen: false,
   characterCount: 1,

@@ -8,7 +8,8 @@ import {
   type CSSProperties,
 } from "react";
 import type { SheetData } from "@/lib/sheet-data";
-import { getBasePath } from "@/lib/utils";
+import { printFontUrl } from "@/character/print-reference/asset-plan";
+import { usePrintAsset } from "./local-print-assets";
 import {
   PROFESSION_PRESETS,
   type ProfessionPreset,
@@ -41,6 +42,7 @@ const width = REFERENCE_PAGE_WIDTH,
   height = REFERENCE_PAGE_HEIGHT;
 
 function CharacterPortrait({ image }: { image: string }) {
+  const portraitUrl = usePrintAsset(image);
   const { mask, left, top, sizeMM } = REFERENCE_CHARACTER_PORTRAIT;
   return (
     <>
@@ -67,7 +69,7 @@ function CharacterPortrait({ image }: { image: string }) {
           height: `${sizeMM}mm`,
         }}
       >
-        <img src={image} alt="角色头像" loading="eager" />
+        <img src={portraitUrl} alt="角色头像" loading="eager" />
       </div>
     </>
   );
@@ -331,7 +333,7 @@ export function ReferenceSheet({
     ReferenceFieldBox
   >;
   const values = referenceValues(sheet);
-  const fontUrl = `${getBasePath()}/print-templates/form-ink.woff2`;
+  const fontUrl = usePrintAsset(printFontUrl());
   const story =
     sheet.professionStory ?? createProfessionStory(sheet.cards?.[0]);
   const modes = storyWritingModes(sheet);

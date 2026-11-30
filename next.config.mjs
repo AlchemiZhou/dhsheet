@@ -22,6 +22,7 @@ if (isLocalBuild) {
 const nextConfig = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    NEXT_PUBLIC_PRINT_ASSET_REVISION: process.env.GITHUB_SHA || String(Date.now()),
   },
   eslint: {
     ignoreDuringBuilds: true,

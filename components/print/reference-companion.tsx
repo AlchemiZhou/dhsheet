@@ -2,7 +2,8 @@
 import { ReferenceBackground } from "./reference-background";
 import type { CSSProperties } from "react";
 import type { SheetData } from "@/lib/sheet-data";
-import { getBasePath } from "@/lib/utils";
+import { printFontUrl } from "@/character/print-reference/asset-plan";
+import { usePrintAsset } from "./local-print-assets";
 import { Field, Tick, type PrintOverflow } from "./reference-sheet";
 import {
   COMPANION_PORTRAIT,
@@ -22,7 +23,8 @@ export function ReferenceCompanionSheet({
   const values = companionPrintValues(sheet),
     w = 595.2756,
     h = 841.8898,
-    font = `${getBasePath()}/print-templates/form-ink.woff2`;
+    font = usePrintAsset(printFontUrl());
+  const portraitUrl = usePrintAsset(sheet.companionImage || "");
   const field = (
     name: string,
     value: string,
@@ -70,7 +72,7 @@ export function ReferenceCompanionSheet({
         {sheet.companionImage && (
           <img
             className="reference-companion-portrait"
-            src={sheet.companionImage}
+            src={portraitUrl}
             alt="伙伴头像"
             style={{
               left: `${(portrait.left / w) * 100}%`,

@@ -95,6 +95,8 @@ const ImageIcon = () => (
   </svg>
 )
 import { useCharacterManagement } from "@/hooks/use-character-management"
+import { useLocalExportResources } from "@/hooks/use-local-export-resources"
+import { LocalPrintAssets } from "@/components/print/local-print-assets"
 import { useExportHandlers } from "@/hooks/use-export-handlers"
 import PrintHelper from "@/app/print-helper"
 
@@ -275,6 +277,9 @@ export default function HomeClientApp() {
   // 打印容器引用
   const printContainerRef = useRef<HTMLDivElement>(null)
 
+  const localExport = useLocalExportResources(formData, isClient && runtimeInitialized && !isLoading,
+    isClient && prefersPDFFileExport(window), isTextMode)
+
   // 使用导出功能Hook
   const {
     handlePrintAll,
@@ -289,7 +294,7 @@ export default function HomeClientApp() {
     handleQuickExportHTML,
     handleQuickExportJSON,
     onAfterPrint,
-  } = useExportHandlers({ printContainerRef, formData, setIsPrintingAll, setReferencePrintOverride })
+  } = useExportHandlers({ printContainerRef, preparation: localExport.preparation, formData, setIsPrintingAll, setReferencePrintOverride })
 
   const isPDFDialogOpen = Boolean(pdfFileState)
 
@@ -708,7 +713,9 @@ export default function HomeClientApp() {
 
               {/* 打印内容容器 - 用于图片加载检测 */}
               <div ref={printContainerRef} className="print-pages-scroll-content">
-                <PrintPageRenderer sheetData={formData} referencePrint={referencePrintOverride} excludePageIds={beastFormPages.status === 'empty' ? ['beast-forms'] : []} />
+                <LocalPrintAssets.Provider value={localExport.urls}>
+                  <PrintPageRenderer sheetData={formData} referencePrint={referencePrintOverride} excludePageIds={beastFormPages.status === 'empty' ? ['beast-forms'] : []} />
+                </LocalPrintAssets.Provider>
               </div>
             </div>
           </PrintReadyChecker>
@@ -756,6 +763,7 @@ export default function HomeClientApp() {
 
   return (
     <CurrentCharacterIdContext.Provider value={currentCharacterId}>
+      <LocalPrintAssets.Provider value={localExport.urls}>
       <BeastFormsNavigationProvider key={currentCharacterId}>
       <main className={`sheet-app min-w-0 w-full max-w-full mx-auto px-0 container print:pb-0 ${isMobile ? 'pb-32' : 'pb-20'
         }`}>
@@ -846,6 +854,8 @@ export default function HomeClientApp() {
       {/* 底部功能按钮区域 */}
       <BottomDock
         mode="main"
+        exportStatus={localExport.status}
+        onRetryExportResources={localExport.retry}
         isMobile={isMobile}
         isCardDrawerOpen={isCardDrawerOpen}
         characterCount={characterList.length}
@@ -973,6 +983,7 @@ export default function HomeClientApp() {
         {setupPrompt.dialog}
       </main>
       </BeastFormsNavigationProvider>
+      </LocalPrintAssets.Provider>
     </CurrentCharacterIdContext.Provider>
   )
 }

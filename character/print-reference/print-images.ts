@@ -10,7 +10,7 @@ export async function waitForPrintImages(root: ParentNode): Promise<void> {
         // A failed request stays broken in the mounted preview. Each export gets one fresh attempt.
         retried.add(image)
         const url = new URL(compact, image.baseURI)
-        url.searchParams.set('retry', String(Date.now()))
+        if (url.protocol === 'http:' || url.protocol === 'https:') url.searchParams.set('retry', String(Date.now()))
         image.src = url.href
       }
     }

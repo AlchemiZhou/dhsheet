@@ -40,7 +40,7 @@ export function CardGrid<T extends StandardCard | ExtendedStandardCard>({
     >
       {cards.map((card, index) =>
         isCompleteAncestryCard(card) ? (
-          <CompleteAncestryCardView key={card.id} card={card} onClick={() => onCardClick?.(card)} selected={card.id === selectedCardId} />
+          <CompleteAncestryCardView key={card.id} card={card} showImage={!isTextMode} onClick={() => onCardClick?.(card)} selected={card.id === selectedCardId} />
         ) : isTextMode ? (
           <SelectableCard
             key={card.id}

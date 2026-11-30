@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { getBasePath } from "@/lib/utils";
+import { printFontUrl } from "@/character/print-reference/asset-plan";
+import { usePrintAsset } from "@/components/print/local-print-assets";
 
 /** The bevelled section frame used by the native character card. */
 export function EditorPanel({
@@ -27,7 +28,8 @@ export function EditorPanel({
 }
 
 export function EditorTypeface() {
+  const url = usePrintAsset(printFontUrl());
   return (
-    <style>{`@font-face{font-family:'Reference Ink';src:url('${getBasePath()}/print-templates/form-ink.woff2') format('woff2');font-display:swap}`}</style>
+    <style data-reference-font={url}>{`@font-face{font-family:'Reference Ink';src:url('${url}') format('woff2');font-display:swap}`}</style>
   );
 }

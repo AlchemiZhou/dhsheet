@@ -4,7 +4,6 @@ import { DomainCardLabel } from "../domain-card-label";
 import { CardContent } from "../card-content";
 import { PrintImageCard } from "../print-image-card";
 import { createEmptyCard } from "@/card/card-types";
-import { useCardArtworkStore } from "@/lib/card-artwork-store";
 const domain = {
   ...createEmptyCard("domain"),
   name: "旋风猛袭",
@@ -13,8 +12,7 @@ const domain = {
 };
 afterEach(cleanup);
 describe("shared domain identifiers", () => {
-  it("keeps the identifier in text exports while optional illustrations are hidden", () => {
-    useCardArtworkStore.setState({ enabled: false });
+  it("keeps the identifier in both text and illustrated exports", () => {
     const { container } = render(
       <>
         <CardContent card={domain} />

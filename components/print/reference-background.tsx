@@ -1,13 +1,13 @@
 import { prefersPDFFileExport } from '@/lib/mobile-viewport'
-import { getBasePath } from '@/lib/utils'
+import { referenceBackgroundSources } from '@/character/print-reference/asset-plan'
+import { usePrintAsset } from './local-print-assets'
 
 export function ReferenceBackground({ asset, alt }: { asset: string; alt: string }) {
-  const folder = getBasePath() + '/print-templates/'
-  const compact = folder + 'mobile/' + asset + '.png'
-  const original = folder + asset + '.webp'
   const mobile = typeof window !== 'undefined' && prefersPDFFileExport(window)
-  const primary = mobile ? compact : original
-  const fallback = mobile ? original : compact
+  const [preferred, alternate] = referenceBackgroundSources(asset, mobile)
+  const primary = usePrintAsset(preferred, alternate)
+  const fallback = usePrintAsset(alternate)
+  const compact = usePrintAsset(mobile ? preferred : alternate)
   return <img
     key={primary}
     className="reference-background"
@@ -17,7 +17,7 @@ export function ReferenceBackground({ asset, alt }: { asset: string; alt: string
     data-print-retry-src={compact}
     onError={event => {
       const image = event.currentTarget
-      if (image.getAttribute('src') === primary) image.src = fallback
+      if (primary !== fallback && image.getAttribute('src') === primary) image.src = fallback
     }}
   />
 }

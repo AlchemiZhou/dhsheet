@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from "react";
 import { Skull, BookOpen } from "lucide-react";
 import type { StandardCard } from "@/card/card-types";
 import { getDomainCardLabel } from "@/card/display/domain-label";
+import { usePrintAsset } from "@/components/print/local-print-assets";
 import { getBasePath } from "@/lib/utils";
 import "./domain-card-label.css";
 
@@ -16,6 +17,7 @@ export function DomainCardLabel({
 }) {
   const [failedAsset, setFailedAsset] = useState<string>();
   const label = getDomainCardLabel(card);
+  const src = usePrintAsset(label?.asset ? getBasePath() + label.asset : "");
   if (!label) return null;
   const Icon = label.id === "dread" ? Skull : BookOpen;
   const illustrated = Boolean(label.asset && failedAsset !== label.asset);
@@ -41,7 +43,7 @@ export function DomainCardLabel({
         <img
           className="domain-label-art"
           data-domain-ribbon
-          src={`${getBasePath()}${label.asset}`}
+          src={src}
           width={ribbon ? 37 : 14}
           height={ribbon ? 58 : 22}
           alt=""

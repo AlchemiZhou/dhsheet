@@ -1,7 +1,6 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { CardArtworkToggle } from "@/components/card-artwork-toggle"
 import { SheetHistoryControls } from "@/components/sheet-history-controls"
 import { useSheetHistoryStore } from "@/lib/sheet-store"
 import {
@@ -37,6 +36,7 @@ import { navigateToPage, cn } from "@/lib/utils"
 import { DualPageToggle } from "@/components/ui/dual-page-toggle"
 import { MAX_CHARACTERS } from "@/lib/multi-character-storage"
 import { SheetAppearanceSettings } from '@/components/sheet-appearance-settings'
+import type { LocalExportStatus } from '@/hooks/use-local-export-resources'
 import type { PDFPrintMode } from '@/character/print-reference/print-document'
 
 export const DAGGERHEART_SUPPORT_URL = "https://zhongchou.modian.com/item/159038.html"
@@ -52,6 +52,8 @@ interface BottomDockBaseProps {
 // 主页面模式 props
 interface MainModeProps extends BottomDockBaseProps {
   mode: 'main'
+  exportStatus: LocalExportStatus
+  onRetryExportResources: () => void
   isCardDrawerOpen: boolean
   characterCount: number
 
@@ -202,6 +204,14 @@ function MainModeContent(props: MainModeProps) {
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" side="top" className={cn("w-56", isMobile && "text-base")}>
+            {props.exportStatus === 'incomplete' ? (
+              <DropdownMenuItem onSelect={props.onRetryExportResources}>补齐本机导出资源</DropdownMenuItem>
+            ) : (
+              <div role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
+                {props.exportStatus === 'ready' ? '本机导出已就绪，可断网导出' : '正在准备本机导出资源…'}
+              </div>
+            )}
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={props.onPrintAll} className={cn(isMobile && "py-3 px-4")}>
               <FileText className={cn("mr-2", isMobile ? "h-5 w-5" : "h-4 w-4")} />
               打开导出预览界面
@@ -351,8 +361,6 @@ function MainModeContent(props: MainModeProps) {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <SheetAppearanceSettings />
-            <DropdownMenuSeparator />
-            <CardArtworkToggle menuItem />
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigateToPage("/about")} className={cn(isMobile && "py-3 px-4")}>
               <Info className={cn("mr-2", isMobile ? "h-5 w-5" : "h-4 w-4")} />

@@ -15,7 +15,6 @@ import { MobileViewportScaler } from "@/components/mobile-viewport-scaler"
 import { getUmamiAnalyticsConfig } from "@/lib/analytics"
 import { APP_DESCRIPTION, APP_SHORT_DESCRIPTION, APP_TITLE, SITE_URL } from "@/lib/seo"
 import PrintHelper from "./print-helper"
-import { CardArtworkToggle } from "@/components/card-artwork-toggle"
 
 // Inline before app chunks so script-load failures can be captured immediately.
 const startupCheckSource = readFileSync(join(process.cwd(), 'public/startup-check.js'), 'utf8')
@@ -195,7 +194,7 @@ export default function RootLayout({
               作者：RidRisR
               <br />
               翻译及校对：PolearmMaster, 末楔, 里予, 一得, RisRisR
-              <CardArtworkToggle />
+              <div>由 炼金术士范德AlchemiZhou 特调</div>
             </div>
           </ProgressModalProvider>
         </ThemeProvider>

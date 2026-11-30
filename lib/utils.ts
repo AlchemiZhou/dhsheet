@@ -71,7 +71,7 @@ export function getCardImageUrl(
   }
 
   // 检查是否是完整的 HTTP/HTTPS URL
-  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+  if (/^(https?:\/\/|blob:|data:image\/)/i.test(imageUrl)) {
     // 对于外部 URL，直接返回（但这些 URL 可能无法访问）
     return imageUrl;
   }

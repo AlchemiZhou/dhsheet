@@ -8,6 +8,7 @@ import type { PDFFileState } from '@/components/modals/pdf-file-dialog'
 import { printSheetPDF, type PDFPrintMode } from '@/character/print-reference/print-document'
 
 interface UseExportHandlersProps {
+  preparation?: RefObject<Promise<void> | undefined>
   printContainerRef: RefObject<HTMLElement | null>
   formData: SheetData
   setIsPrintingAll: (value: boolean) => void
@@ -15,6 +16,7 @@ interface UseExportHandlersProps {
 }
 
 export function useExportHandlers({
+  preparation,
   printContainerRef,
   formData,
   setIsPrintingAll,
@@ -47,6 +49,7 @@ export function useExportHandlers({
   const handleExportHTML = useCallback(async () => {
     try {
       console.log('[ExportHandlers] 开始 HTML 导出')
+      if (preparation?.current) await preparation.current
       // HTML is the portable character-card view, independent of the user's
       // PDF layout preference. Restore that preference after taking the snapshot.
       flushSync(() => {
@@ -66,7 +69,7 @@ export function useExportHandlers({
     } finally {
       setReferencePrintOverride(undefined)
     }
-  }, [formData, printContainerRef, setIsPrintingAll, setReferencePrintOverride])
+  }, [formData, preparation, printContainerRef, setIsPrintingAll, setReferencePrintOverride])
 
   // JSON 导出
   const handleExportJSON = useCallback(async () => {
@@ -83,6 +86,7 @@ export function useExportHandlers({
   const handleQuickExportPDF = useCallback(async (mode: PDFPrintMode = 'color') => {
     try {
       console.log('[ExportHandlers] 快速 PDF 导出')
+      if (preparation?.current) await preparation.current
       await handlePrintAll()
       quickPrint.current = true
       await printSheetPDF(mode)
@@ -92,17 +96,16 @@ export function useExportHandlers({
       setIsPrintingAll(false)
       document.title = APP_TITLE
     }
-  }, [handlePrintAll, setIsPrintingAll])
+  }, [handlePrintAll, preparation, setIsPrintingAll])
 
   const handlePDFFile = useCallback(async (mode: PDFPrintMode = 'color', fromPreview = false) => {
     if (generatingPDF.current) return
     generatingPDF.current = true
     lastPDFRequest.current = { mode, fromPreview }
     try {
-      flushSync(() => {
-        setPDFFileState({ status: 'generating', page: 0 })
-        if (!fromPreview) setIsPrintingAll(true)
-      })
+      flushSync(() => setPDFFileState({ status: 'generating', page: 0 }))
+      if (preparation?.current) await preparation.current
+      if (!fromPreview) flushSync(() => setIsPrintingAll(true))
       const { createSheetPDFFile } = await import('@/character/print-reference/pdf-file')
       const title = characterExportTitle(formData)
       const blob = await createSheetPDFFile(mode, title, page => {
@@ -116,7 +119,7 @@ export function useExportHandlers({
       generatingPDF.current = false
       if (!fromPreview) setIsPrintingAll(false)
     }
-  }, [formData, setIsPrintingAll])
+  }, [formData, preparation, setIsPrintingAll])
 
   const retryPDFFile = useCallback(() => {
     const { mode, fromPreview } = lastPDFRequest.current
