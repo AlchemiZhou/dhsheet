@@ -3,8 +3,12 @@
   var failure = '';
   var panel;
   var loaded = {};
+  function scriptSource(node) {
+    return node && (node.src || (node.getAttribute && node.getAttribute('data-startup-asset')));
+  }
   function appScript(node) {
-    return node && node.tagName === 'SCRIPT' && node.src && node.src.indexOf('/_next/static/') !== -1;
+    var source = scriptSource(node);
+    return node && node.tagName === 'SCRIPT' && source && source.indexOf('/_next/static/') !== -1;
   }
   window.addEventListener('load', function (event) {
     if (appScript(event.target)) {
@@ -20,7 +24,8 @@
       var node = scripts[i];
       if (!appScript(node) || (node.noModule && 'noModule' in document.createElement('script'))) continue;
       total++;
-      if (!loaded[node.src]) pending.push(node.src.split('?')[0].split('/').pop());
+      var source = scriptSource(node);
+      if (!loaded[source] && node.getAttribute('data-startup-loaded') !== 'true') pending.push(source.split('?')[0].split('/').pop());
     }
     panel.querySelector('h2').textContent = failure ? '页面启动遇到错误' : '车卡器仍在启动';
     panel.querySelector('p').textContent = failure

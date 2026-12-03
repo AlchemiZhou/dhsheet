@@ -25,6 +25,19 @@ afterEach(() => {
   document.getElementById('dhsheet-startup-notice')?.remove()
 })
 describe('independent startup diagnostics', () => {
+  it('counts executed embedded chunks without waiting for network load events', () => {
+    const script = document.createElement('script')
+    script.setAttribute('data-startup-asset', '/dhsheet/_next/static/chunks/app.js')
+    script.setAttribute('data-startup-loaded', 'true')
+    document.head.appendChild(script)
+    try {
+      const check = loadCheck()
+      check.expire()
+      expect(document.querySelector<HTMLTextAreaElement>('#dhsheet-startup-notice textarea')!.value).toContain('1/1')
+    } finally {
+      script.remove()
+    }
+  })
   it('does not show on routes without the home startup placeholder',()=>{
     const check=loadCheck();document.getElementById('dhsheet-client-startup')!.remove();check.expire()
     expect(document.getElementById('dhsheet-startup-notice')).toBeNull()
