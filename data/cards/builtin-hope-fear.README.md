@@ -19,3 +19,12 @@ The built-in source adapter prepares base and expansion cards through the shared
 card-content pipeline. Existing imported expansion IDs stay owned by their
 installed pack, preserving edits, images, and disabled state; no character or
 imported-pack data is overwritten. Other duplicate IDs still fail in assembly.
+
+`data/list/hope-fear-equipment.ts` also adapts the supplied 88 primary weapons,
+36 secondary weapons and 35 armor entries into the built-in equipment catalog.
+It retains the source IDs under the existing `builtin.weapon` / `builtin.armor`
+namespaces, all four tiers, and the complete rules (without Markdown emphasis in
+plain-text equipment fields). Spellcast weapons and physical-or-magic damage
+have explicit enum values. Fixed permanent bonuses are instantiated through the
+normal equipment contribution path. Triggered and attribute-dependent effects
+remain rule text for the player to manage; this does not add a new rules engine.

@@ -6,6 +6,7 @@ import type {
     EquipmentTrait,
     NormalizedEquipmentModifierContributionTemplate,
 } from "@/equipment/import/types"
+import { hopeFearPrimaryWeapons } from "./hope-fear-equipment"
 
 export interface Weapon {
     id: string;
@@ -2103,4 +2104,5 @@ export const primaryWeapons: Weapon[] = [
         description: "将你的等级数添加到伤害掷骰中。",
         modifierContributions: [],
     },
+    ...hopeFearPrimaryWeapons,
 ];

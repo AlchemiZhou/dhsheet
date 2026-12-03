@@ -73,11 +73,13 @@
 - `instinct`：本能
 - `presence`：风度
 - `knowledge`：知识
+- `spellcast`：施法属性
 
 ### damageType
 
 - `physical`：物理
 - `magic`：魔法
+- `physicalOrMagic`：可选择物理或魔法伤害
 
 ### range
 

@@ -57,9 +57,9 @@ export function referenceValues(sheet: SheetData): Record<string, string> {
     result[`${key}.use`] = slot.trait;
     result[`${key}.damage`] = slot.damage;
     const attack = slot.damage.match(
-      /^(敏捷|力量|灵巧|本能|风度|知识)\s*[:：]\s*(.+)$/,
+      /^(敏捷|力量|灵巧|本能|风度|知识|施法属性)\s*[:：]\s*(.+)$/,
     );
-    const kind = slot.trait.match(/^(物理|魔法)\//);
+    const kind = slot.trait.match(/^(物理或魔法|物理|魔法)\//);
     if (attack && kind) {
       const parts = slot.trait.split("/").slice(1);
       result[`${key}.use`] = [attack[1], ...parts.reverse()].join(" · ");

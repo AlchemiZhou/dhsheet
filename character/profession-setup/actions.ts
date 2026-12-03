@@ -82,6 +82,27 @@ export function applyProfessionPreset(
       value.tier === "T1" && value.name === cleanName(preset.armor.name),
   );
   const [minor, major] = preset.armor.threshold.split("/").map(Number);
+  const armorSlot = armor
+    ? createArmorSlotFromBuiltinTemplate(
+        armor,
+        (id) => `profession-preset:${card!.id}:armor:${id}`,
+      )
+    : {
+        name: cleanName(preset.armor.name),
+        baseArmorMax: Number(preset.armor.rating),
+        baseThresholds: { minor, major },
+        feature: preset.armor.feature,
+        modifierContributions: customEffects(preset.armor.feature, "armor"),
+      };
+  // Preserve the starter preset's resolved bonuses (e.g. Enchanted robes)
+  // when its equipment becomes available in the built-in catalog. Do not
+  // duplicate fixed bonuses already supplied by that template.
+  if (armor) {
+    const targets = new Set(armorSlot.modifierContributions.map(effect => effect.definition.target));
+    armorSlot.modifierContributions.push(
+      ...customEffects(preset.armor.feature, "armor").filter(effect => !targets.has(effect.definition.target)),
+    );
+  }
   next = {
     ...next,
     armorBoxes: Array(12).fill(false),
@@ -92,18 +113,7 @@ export function applyProfessionPreset(
         primary: weapon("primary"),
         secondary: weapon("secondary"),
       },
-      armorSlot: armor
-        ? createArmorSlotFromBuiltinTemplate(
-            armor,
-            (id) => `profession-preset:${card!.id}:armor:${id}`,
-          )
-        : {
-            name: cleanName(preset.armor.name),
-            baseArmorMax: Number(preset.armor.rating),
-            baseThresholds: { minor, major },
-            feature: preset.armor.feature,
-            modifierContributions: customEffects(preset.armor.feature, "armor"),
-          },
+      armorSlot,
     },
   };
   for (const [attribute, value] of Object.entries(preset.attributes)) {

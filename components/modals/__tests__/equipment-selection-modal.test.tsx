@@ -371,7 +371,7 @@ describe("equipment selection modals", () => {
     await userEvent.click(screen.getByRole("menuitemcheckbox", { name: /力量/ }))
     await userEvent.keyboard("{Escape}")
     await userEvent.click(screen.getByRole("button", { name: "伤害类型筛选" }))
-    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: /物理/ }))
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "物理" }))
     await userEvent.keyboard("{Escape}")
     await userEvent.click(screen.getByRole("button", { name: "负荷筛选" }))
     await userEvent.click(screen.getByRole("menuitemcheckbox", { name: /单手/ }))
@@ -382,6 +382,18 @@ describe("equipment selection modals", () => {
     expectLastWeaponQuery({
       traits: ["strength"],
       damageTypes: ["physical"],
+      burdens: ["oneHanded"],
+      sourceIds: ["builtin"],
+    })
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "属性筛选" }))
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "施法属性" }))
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "伤害类型筛选" }))
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "物理或魔法" }))
+    expectLastWeaponQuery({
+      traits: ["strength", "spellcast"],
+      damageTypes: ["physical", "physicalOrMagic"],
       burdens: ["oneHanded"],
       sourceIds: ["builtin"],
     })

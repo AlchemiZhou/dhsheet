@@ -1,4 +1,5 @@
 import type { EquipmentModifierContributionTemplate } from "@/automation/equipment/types"
+import { hopeFearArmor } from "./hope-fear-equipment"
 
 export interface ArmorItem {
     id: string;
@@ -469,4 +470,5 @@ export const armorItems: ArmorItem[] = [
             },
         ],
     },
+    ...hopeFearArmor,
 ];

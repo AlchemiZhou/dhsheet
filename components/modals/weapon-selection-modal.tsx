@@ -42,7 +42,8 @@ const TRAIT_OPTIONS: Array<{ value: EquipmentTrait; label: string }> = [
   { value: "knowledge", label: "知识" },
   { value: "strength", label: "力量" },
   { value: "instinct", label: "本能" },
-  { value: "presence", label: "风度" }
+  { value: "presence", label: "风度" },
+  { value: "spellcast", label: "施法属性" }
 ]
 
 const DAMAGE_TYPE_OPTIONS: Array<{
@@ -50,7 +51,8 @@ const DAMAGE_TYPE_OPTIONS: Array<{
   label: string
 }> = [
   { value: "physical", label: "物理" },
-  { value: "magic", label: "魔法" }
+  { value: "magic", label: "魔法" },
+  { value: "physicalOrMagic", label: "物理或魔法" }
 ]
 
 const RANGE_OPTIONS: Array<{ value: EquipmentRange; label: string }> = [

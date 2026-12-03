@@ -58,11 +58,13 @@ export const TRAIT_OPTIONS: Array<{ value: EquipmentTrait; label: string }> = [
   { value: "strength", label: "力量" },
   { value: "instinct", label: "本能" },
   { value: "presence", label: "风度" },
+  { value: "spellcast", label: "施法属性" },
 ]
 
 export const DAMAGE_TYPE_OPTIONS: Array<{ value: EquipmentDamageType; label: string }> = [
   { value: "physical", label: "物理" },
   { value: "magic", label: "魔法" },
+  { value: "physicalOrMagic", label: "物理或魔法" },
 ]
 
 export const RANGE_OPTIONS: Array<{ value: EquipmentRange; label: string }> = [

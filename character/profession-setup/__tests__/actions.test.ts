@@ -69,6 +69,16 @@ describe("profession presets from supplied PDFs", () => {
     expect(result.equipment).toBe(source.equipment);
     expect(result.professionStory?.background[0].question).toContain("社群");
   });
+  it.each(["邪术师", "灵巫"])("retains resolved starter robe bonuses for %s after catalog expansion", (name) => {
+    const card = professionCardConverter.toStandard(professions.find(card => card.名称 === name)!);
+    const result = applyProfessionPreset(structuredClone(defaultSheetData), card, true);
+    const contributions = result.equipment.armorSlot.modifierContributions;
+    expect(result.equipment.armorSlot.name).toBe("法师长袍");
+    for (const target of ["minorThreshold", "majorThreshold"]) {
+      expect(contributions.filter(row => row.definition.target === target)).toHaveLength(1);
+      expect(contributions.find(row => row.definition.target === target)?.editable.value).toBe(2);
+    }
+  });
   it("replaces question descriptions on profession changes while preserving answers", () => {
     const druid = professionCardConverter.toStandard(
       professions.find((card) => card.名称 === "德鲁伊")!,

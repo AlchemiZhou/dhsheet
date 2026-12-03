@@ -1,4 +1,5 @@
 import type { Weapon } from "./primary-weapon";
+import { hopeFearSecondaryWeapons } from "./hope-fear-equipment"
 import type { NormalizedEquipmentModifierContributionTemplate } from "@/equipment/import/types"
 
 function weaponModifierContribution(
@@ -557,4 +558,5 @@ export const secondaryWeapons: Weapon[] = [
         description: "使用此武器对成功攻击一名敌人后，你的主武器对其的下一次攻击将自动命中", // Corrected
         modifierContributions: [],
     },
+    ...hopeFearSecondaryWeapons,
 ];

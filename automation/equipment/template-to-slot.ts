@@ -28,11 +28,13 @@ const TRAIT_LABELS: Record<string, string> = {
   instinct: "本能",
   presence: "风度",
   knowledge: "知识",
+  spellcast: "施法属性",
 }
 
 const DAMAGE_TYPE_LABELS: Record<string, string> = {
   physical: "物理",
   magic: "魔法",
+  physicalOrMagic: "物理或魔法",
 }
 
 const RANGE_LABELS: Record<string, string> = {
