@@ -21,6 +21,8 @@ const mainProps = {
   onQuickExportJSON: vi.fn(),
   onQuickExportPDF: vi.fn(),
   onQuickExportHTML: vi.fn(),
+  onExportImages: vi.fn(),
+  onRestoreImage: vi.fn(),
   onOpenCharacterManagement: vi.fn(),
   onQuickCreateArchive: vi.fn(),
   onQuickImportFromHTML: vi.fn(),
@@ -28,6 +30,16 @@ const mainProps = {
 }
 
 describe("BottomDock more menu", () => {
+  it("exposes JPG export and image recovery in the mobile menus", () => {
+    const onExportImages = vi.fn(), onRestoreImage = vi.fn()
+    render(<BottomDock {...mainProps} isMobile onExportImages={onExportImages} onRestoreImage={onRestoreImage} />)
+    fireEvent.pointerDown(screen.getByRole('button', { name: '导出' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /导出JPG图片/ }))
+    expect(onExportImages).toHaveBeenCalledOnce()
+    fireEvent.pointerDown(screen.getByRole('button', { name: '存档' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '从JPG图片恢复角色' }))
+    expect(onRestoreImage).toHaveBeenCalledOnce()
+  })
   it("offers explicit color and monochrome PDF exports from the main export menu", () => {
     const onQuickExportPDF = vi.fn()
     render(<BottomDock {...mainProps} onQuickExportPDF={onQuickExportPDF} />)
@@ -50,16 +62,20 @@ describe("BottomDock more menu", () => {
   it("preserves export actions in the mobile preview toolbar", () => {
     const onExportPDF = vi.fn()
     const onExportHTML = vi.fn()
+    const onExportImages = vi.fn()
     const onClose = vi.fn()
     render(<BottomDock mode="preview" isMobile onExportPDF={onExportPDF} onExportHTML={onExportHTML}
+      onExportImages={onExportImages}
       onExportJSON={vi.fn()} onOpenSealDiceExport={vi.fn()} onClose={onClose} />)
     fireEvent.click(screen.getByRole("button", { name: "导出彩色PDF" }))
     fireEvent.click(screen.getByRole("button", { name: "导出黑白PDF" }))
     fireEvent.click(screen.getByRole("button", { name: "导出为HTML" }))
+    fireEvent.click(screen.getByRole("button", { name: "导出JPG图片" }))
     fireEvent.click(screen.getByRole("button", { name: "返回" }))
     expect(onExportPDF).toHaveBeenNthCalledWith(1, 'color')
     expect(onExportPDF).toHaveBeenNthCalledWith(2, 'mono')
     expect(onExportHTML).toHaveBeenCalledTimes(1)
+    expect(onExportImages).toHaveBeenCalledOnce()
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 

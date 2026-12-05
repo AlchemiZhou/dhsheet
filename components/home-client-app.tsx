@@ -43,6 +43,10 @@ import { registerPages, getTabPages } from "@/lib/page-registry"
 import { PageDisplay } from "@/components/layout/page-display"
 import { BottomDock } from "@/components/layout/bottom-dock"
 import { PDFFileDialog } from "@/components/modals/pdf-file-dialog"
+import { ImageExportDialog } from "@/components/modals/image-export-dialog"
+import { ImageRecoveryDialog } from "@/components/modals/image-recovery-dialog"
+import { IMAGE_RECOVERY_HASH } from "@/character/image-export/recovery"
+import { useImageExport } from "@/hooks/use-image-export"
 import { PrintPageRenderer } from "@/components/print/print-page-renderer"
 import { printSheetPDF } from '@/character/print-reference/print-document'
 import { SaveSwitcher } from "@/components/ui/save-switcher"
@@ -238,6 +242,7 @@ export default function HomeClientApp() {
   const [referencePrintOverride, setReferencePrintOverride] = useState<boolean | undefined>(undefined)
   const [isGuideOpen, setIsGuideOpen] = useState(false)
   const [characterManagementModalOpen, setCharacterManagementModalOpen] = useState(false)
+  const [imageRecoveryOpen, setImageRecoveryOpen] = useState(false)
   const [sealDiceExportModalOpen, setSealDiceExportModalOpen] = useState(false)
   const [announcementsModalOpen, setAnnouncementsModalOpen] = useState(false)
   const [hasUnreadAnnouncements, setHasUnreadAnnouncements] = useState(false)
@@ -296,7 +301,22 @@ export default function HomeClientApp() {
     onAfterPrint,
   } = useExportHandlers({ printContainerRef, preparation: localExport.preparation, formData, setIsPrintingAll, setReferencePrintOverride })
 
-  const isPDFDialogOpen = Boolean(pdfFileState)
+  const { imageExportState, exportImages, closeImages, retryImages } = useImageExport({
+    formData, preparation: localExport.preparation, setIsPrintingAll, setReferencePrintOverride,
+  })
+  const isFileExportDialogOpen = Boolean(pdfFileState || imageExportState)
+
+  useEffect(() => {
+    const openRecovery = () => {
+      if (window.location.hash !== IMAGE_RECOVERY_HASH) return
+      setImageRecoveryOpen(true)
+      // The URL is only a recovery entry, never an instruction to overwrite a save.
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    openRecovery()
+    window.addEventListener('hashchange', openRecovery)
+    return () => window.removeEventListener('hashchange', openRecovery)
+  }, [])
 
   // 客户端挂载检测
   useEffect(() => {
@@ -536,7 +556,7 @@ export default function HomeClientApp() {
   // 键盘快捷键 - 页面切换 + 存档切换 + ESC退出预览
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isPDFDialogOpen) return
+      if (isFileExportDialogOpen || imageRecoveryOpen) return
       // ESC键退出导出预览
       if (event.key === 'Escape' && isPrintingAll) {
         event.preventDefault()
@@ -613,7 +633,7 @@ export default function HomeClientApp() {
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [characterList, currentCharacterId, characterManagementModalOpen, isPrintingAll, isPDFDialogOpen, isGuideOpen, currentTabValue, formData?.pageVisibility])
+  }, [characterList, currentCharacterId, characterManagementModalOpen, isPrintingAll, isFileExportDialogOpen, imageRecoveryOpen, isGuideOpen, currentTabValue, formData?.pageVisibility])
 
   // 已移除聚焦卡牌变更处理函数 - 功能由双卡组系统取代
 
@@ -666,7 +686,11 @@ export default function HomeClientApp() {
     )
   }
 
-  const pdfFileDialog = <PDFFileDialog state={pdfFileState} onClose={closePDFFile} onRetry={retryPDFFile} onPrint={printPDFFileFallback} />
+  const fileExportDialogs = <>
+    <PDFFileDialog state={pdfFileState} onClose={closePDFFile} onRetry={retryPDFFile} onPrint={printPDFFileFallback} />
+    <ImageExportDialog state={imageExportState} onClose={closeImages} onRetry={retryImages} />
+    <ImageRecoveryDialog open={imageRecoveryOpen} onClose={() => setImageRecoveryOpen(false)} onCreate={createImportedCharacterHandler} />
+  </>
 
   if (isPrintingAll) {
     const handleSkipWaiting = () => {
@@ -677,12 +701,12 @@ export default function HomeClientApp() {
       <CurrentCharacterIdContext.Provider value={currentCharacterId}>
         <BeastFormsNavigationProvider key={currentCharacterId}>
         <PrintProvider containerRef={printContainerRef}>
-          <PrintReadyChecker onSkipWaiting={handleSkipWaiting} showProgress={!isPDFDialogOpen}>
+          <PrintReadyChecker onSkipWaiting={handleSkipWaiting} showProgress={!isFileExportDialogOpen}>
             <div className="print-all-pages sheet-print-preview">
               <PrintHelper onAfterPrint={onAfterPrint} />
 
               {/* 顶部提示横条 - 只在屏幕上显示，打印时隐藏 */}
-              <div className={isPDFDialogOpen ? "hidden" : "fixed top-0 left-0 right-0 z-[70] print:hidden"}>
+              <div className={isFileExportDialogOpen ? "hidden" : "fixed top-0 left-0 right-0 z-[70] print:hidden"}>
                 <div
                   className="bg-black bg-opacity-50 text-white px-6 py-3 text-center cursor-pointer hover:bg-opacity-70 transition-all duration-200"
                   onClick={() => setIsPrintingAll(false)}
@@ -696,20 +720,21 @@ export default function HomeClientApp() {
               </div>
 
               {/* 打印预览控制按钮 */}
-              <BottomDock
+              {!isFileExportDialogOpen && !imageRecoveryOpen && <BottomDock
                 mode="preview"
                 isMobile={isMobile}
                 onExportPDF={mode => prefersPDFFileExport(window) ? handlePDFFile(mode, true) : printSheetPDF(mode).catch(error => {
                   alert('PDF导出失败：' + (error instanceof Error ? error.message : String(error)))
                 })}
                 onExportHTML={handleExportHTML}
+                onExportImages={() => exportImages(true)}
                 onExportJSON={handleExportJSON}
                 onOpenSealDiceExport={() => {
                   setSealDiceExportModalOpen(true)
                   setIsPrintingAll(false)
                 }}
                 onClose={() => setIsPrintingAll(false)}
-              />
+              />}
 
               {/* 打印内容容器 - 用于图片加载检测 */}
               <div ref={printContainerRef} className="print-pages-scroll-content">
@@ -719,7 +744,7 @@ export default function HomeClientApp() {
               </div>
             </div>
           </PrintReadyChecker>
-          {pdfFileDialog}
+          {fileExportDialogs}
         </PrintProvider>
         </BeastFormsNavigationProvider>
       </CurrentCharacterIdContext.Provider>
@@ -867,6 +892,8 @@ export default function HomeClientApp() {
         onQuickExportJSON={handleQuickExportJSON}
         onQuickExportPDF={mode => prefersPDFFileExport(window) ? handlePDFFile(mode) : handleQuickExportPDF(mode)}
         onQuickExportHTML={handleQuickExportHTML}
+        onExportImages={() => exportImages()}
+        onRestoreImage={() => setImageRecoveryOpen(true)}
         onOpenCharacterManagement={() => setCharacterManagementModalOpen(true)}
         onQuickCreateArchive={handleQuickCreateArchive}
         onQuickImportFromHTML={handleQuickImportFromHTML}
@@ -874,7 +901,7 @@ export default function HomeClientApp() {
         onOpenAnnouncements={openAnnouncementsModal}
       />
 
-      {pdfFileDialog}
+      {fileExportDialogs}
 
       {/* 快捷键提示 */}
       {!isMobile && showShortcutHint && (
@@ -931,7 +958,7 @@ export default function HomeClientApp() {
 
       {/* 更新公告模态框 */}
       <MobileExperienceNotice
-        isMobile={isMobile && !mobileExperienceNoticeAcknowledged && !sessionAuditDialogOpen}
+        isMobile={isMobile && !mobileExperienceNoticeAcknowledged && !sessionAuditDialogOpen && !imageRecoveryOpen && !isFileExportDialogOpen}
         onAcknowledge={() => setMobileExperienceNoticeAcknowledged(true)}
       />
       <AnnouncementsModal

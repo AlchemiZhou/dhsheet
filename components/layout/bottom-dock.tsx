@@ -24,6 +24,7 @@ import {
   Github,
   HeartHandshake,
   Info,
+  Image as ImageIcon,
   Layers,
   Megaphone,
   MoreHorizontal,
@@ -68,6 +69,8 @@ interface MainModeProps extends BottomDockBaseProps {
   onQuickExportJSON: () => void
   onQuickExportPDF: (mode?: PDFPrintMode) => void
   onQuickExportHTML: () => void
+  onExportImages: () => void
+  onRestoreImage: () => void
 
   // 存档相关
   onOpenCharacterManagement: () => void
@@ -85,6 +88,7 @@ interface PreviewModeProps extends BottomDockBaseProps {
 
   onExportPDF: (mode?: PDFPrintMode) => void
   onExportHTML: () => void
+  onExportImages: () => void
   onExportJSON: () => void
   onOpenSealDiceExport: () => void
   onClose: () => void
@@ -212,6 +216,10 @@ function MainModeContent(props: MainModeProps) {
               </div>
             )}
             <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={props.onExportImages} className={cn(isMobile && "py-3 px-4")}>
+              <ImageIcon className="mr-2 h-5 w-5" />
+              <span>导出JPG图片{isMobile && <span className="ml-2 text-xs text-muted-foreground">手机推荐</span>}</span>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={props.onPrintAll} className={cn(isMobile && "py-3 px-4")}>
               <FileText className={cn("mr-2", isMobile ? "h-5 w-5" : "h-4 w-4")} />
               打开导出预览界面
@@ -265,6 +273,9 @@ function MainModeContent(props: MainModeProps) {
             <DropdownMenuItem onClick={props.onOpenCharacterManagement} className={cn(isMobile && "py-3 px-4")}>
               <FolderOpen className={cn("mr-2", isMobile ? "h-5 w-5" : "h-4 w-4")} />
               打开存档管理器
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={props.onRestoreImage} className={cn(isMobile && "py-3 px-4")}>
+              <ImageIcon className="mr-2 h-5 w-5" />从JPG图片恢复角色
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -405,6 +416,7 @@ function PreviewModeContent(props: PreviewModeProps) {
 
   return (
     <div className="dock-preview-actions flex items-center gap-4">
+      <Button onClick={props.onExportImages} aria-label="导出JPG图片" className="min-h-11 bg-gray-800 text-white hover:bg-gray-700">{isMobile ? 'JPG图片' : '导出JPG图片'}</Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button className="bg-gray-800 text-white">打印设置</Button></DropdownMenuTrigger>
         <DropdownMenuContent side="top" className="w-56 print:hidden" onEscapeKeyDown={event => event.stopPropagation()}><SheetAppearanceSettings printOnly /></DropdownMenuContent>

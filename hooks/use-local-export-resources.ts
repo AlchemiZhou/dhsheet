@@ -81,6 +81,7 @@ export function useLocalExportResources(sheet: SheetData, enabled: boolean, comp
       assets.then(results => results.every(Boolean)),
       success(import('@/character/print-reference/pdf-file')),
       success(import('@/lib/html-exporter')),
+      success(import('@/character/image-export/generate')),
     ]).then(results => {
       if (active) setResult({ key, urls: new Map(urls), status: results.every(Boolean) ? 'ready' : 'incomplete' })
     })
